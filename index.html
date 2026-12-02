@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6c63d9">
+<meta name="description" content="Aplicativo educativo infantil para aprender brincando.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Meu Aprendizado</title>
+<style>
+:root{--purple:#6c63d9;--pink:#ff8eb4;--yellow:#ffd76a;--mint:#a9e8d2;--ink:#292847;--paper:#fffdf8;--soft:#f1efff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#f3f0ff,#fff9ed);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh}
+header{background:var(--purple);color:white;padding:20px 16px 24px;border-radius:0 0 28px 28px}
+.top{max-width:850px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:25px;margin:0}header p{margin:5px 0 0;opacity:.93}
+main{max-width:850px;margin:18px auto;padding:0 14px 35px}
+.welcome{background:white;border-radius:22px;padding:17px;box-shadow:0 5px 18px #39308012;margin-top:-5px}
+.welcome strong{font-size:18px}.progressline{height:11px;background:#eeeafa;border-radius:99px;margin-top:12px;overflow:hidden}.progressline span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--yellow));border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile{border:0;border-radius:22px;padding:17px 13px;text-align:left;min-height:130px;background:white;color:var(--ink);box-shadow:0 4px 14px #39308010;cursor:pointer}
+.tile:active,button:active{transform:scale(.98)}.emoji{font-size:34px;display:block;margin-bottom:7px}.tile b{font-size:17px}.tile small{display:block;color:#686681;margin-top:4px;font-size:13px}
+.tile:nth-child(2){background:#fff0f5}.tile:nth-child(3){background:#effcf7}.tile:nth-child(4){background:#fff8df}.tile:nth-child(5){background:#eef3ff}.tile:nth-child(6){background:#f8efff}
+.panel{background:white;border-radius:22px;padding:18px;margin-top:15px;box-shadow:0 4px 14px #39308010}
+.hidden{display:none!important}.back{border:0;background:#eeeafa;color:var(--purple);padding:10px 14px;border-radius:13px;font-weight:700;cursor:pointer}
+h2{margin:8px 0 12px;font-size:23px}.muted{color:#6d6b83}.big{font-size:30px;font-weight:800;letter-spacing:2px;text-align:center;padding:18px}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+button{font:inherit}.choice,.primary,.secondary{border:0;border-radius:15px;padding:14px;background:var(--soft);color:var(--ink);font-weight:750;cursor:pointer}
+.choice{font-size:21px;min-height:58px}.primary{background:var(--purple);color:white}.secondary{background:#fff0f5;color:#8a3760}
+.feedback{min-height:32px;font-weight:700;text-align:center;padding:9px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+input[type=text]{width:100%;padding:14px;border:2px solid #e4e0f6;border-radius:14px;font:inherit;font-size:18px}
+.story{font-size:19px;line-height:1.65;background:#fff8df;padding:17px;border-radius:16px}
+.stat{background:#f6f4ff;border-radius:15px;padding:12px;text-align:center;flex:1}.stat strong{display:block;font-size:25px;color:var(--purple)}
+footer{text-align:center;color:#85829b;font-size:12px;margin:24px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>🌈 Meu Aprendizado</h1><p>Aprender pode ser uma aventura!</p></div><div style="font-size:42px">🦋</div></div></header>
+<main>
+<section id="home">
+ <div class="welcome"><strong>Olá, pequena exploradora! ⭐</strong><div class="muted">Vamos aprender brincando, um passinho de cada vez.</div><div class="progressline"><span id="bar"></span></div><small id="progressText" class="muted">0 atividades concluídas</small></div>
+ <div class="grid">
+  <button class="tile" onclick="openModule('syllables')"><span class="emoji">🔤</span><b>Brincar com sílabas</b><small>Ouvir, reconhecer e juntar</small></button>
+  <button class="tile" onclick="openModule('words')"><span class="emoji">🧩</span><b>Montar palavras</b><small>Descobrir palavras com figuras</small></button>
+  <button class="tile" onclick="openModule('complete')"><span class="emoji">✏️</span><b>Complete a palavra</b><small>Escolher a sílaba que falta</small></button>
+  <button class="tile" onclick="openModule('reading')"><span class="emoji">📖</span><b>Hora da historinha</b><small>Ler frases e responder</small></button>
+  <button class="tile" onclick="openModule('math')"><span class="emoji">🔢</span><b>Matemática divertida</b><small>Contar, somar e subtrair</small></button>
+  <button class="tile" onclick="openModule('world')"><span class="emoji">🌱</span><b>Descobrir o mundo</b><small>Animais, natureza e escola</small></button>
+ </div>
+ <div class="row" style="margin-top:14px"><button class="secondary" onclick="openParents()">👩‍👧 Área dos pais</button><button class="secondary" onclick="speak('Muito bem! Você consegue!')">🔊 Ouvir incentivo</button></div>
+</section>
+<section id="activity" class="panel hidden">
+ <button class="back" onclick="home()">← Início</button><div id="activityBody"></div>
+</section>
+<section id="parents" class="panel hidden">
+ <button class="back" onclick="home()">← Início</button><h2>👩‍👧 Área dos pais</h2>
+ <p class="muted">Veja o progresso neste aparelho. As atividades concluídas ficam salvas no próprio telefone.</p>
+ <div class="row"><div class="stat"><strong id="totalDone">0</strong><small>Atividades concluídas</small></div><div class="stat"><strong id="stars">0 ⭐</strong><small>Estrelinhas</small></div></div>
+ <h3>Progresso por área</h3><div id="breakdown"></div>
+ <h3>Levar o progresso para outro celular</h3>
+ <p class="muted">Exporte o arquivo neste aparelho e importe-o no outro. Assim, os registros podem ser transferidos manualmente.</p>
+ <div class="row"><button class="primary" onclick="exportData()">⬇️ Exportar progresso</button><label class="secondary" style="text-align:center;cursor:pointer">⬆️ Importar progresso<input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></label></div>
+ <p class="muted" style="font-size:13px">Dica: guarde o arquivo exportado em um local seguro. A sincronização automática entre celulares ainda não está ativada.</p>
+ <button class="secondary" onclick="resetData()">Zerar progresso deste aparelho</button>
+</section>
+<footer>Meu Aprendizado • Feito com carinho para aprender brincando 💜</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const state=JSON.parse(localStorage.getItem('meuAprendizado')||'{"done":{},"stars":0}');
+const save=()=>{localStorage.setItem('meuAprendizado',JSON.stringify(state));updateHome()};
+const syllables=['BA','BE','BI','BO','BU','CA','CE','CI','CO','CU','DA','DE','DI','DO','DU','FA','FE','FI','FO','FU','MA','ME','MI','MO','MU','PA','PE','PI','PO','PU','LA','LE','LI','LO','LU'];
+const words=[{w:'BOLA',s:['BO','LA'],e:'⚽'},{w:'BOCA',s:['BO','CA'],e:'👄'},{w:'BOTA',s:['BO','TA'],e:'👢'},{w:'CAMA',s:['CA','MA'],e:'🛏️'},{w:'PATO',s:['PA','TO'],e:'🦆'},{w:'FADA',s:['FA','DA'],e:'🧚'},{w:'MALA',s:['MA','LA'],e:'🧳'},{w:'PIPA',s:['PI','PA'],e:'🪁'}];
+let current=null;
+function speak(t){if(!('speechSynthesis'in window)){alert('O áudio não está disponível neste navegador.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.82;speechSynthesis.speak(u)}
+function updateHome(){let n=Object.keys(state.done).length;$('progressText').textContent=n+' atividades concluídas';$('bar').style.width=Math.min(100,n*5)+'%'}
+function home(){$('home').classList.remove('hidden');$('activity').classList.add('hidden');$('parents').classList.add('hidden');updateHome()}
+function show(html){$('home').classList.add('hidden');$('parents').classList.add('hidden');$('activity').classList.remove('hidden');$('activityBody').innerHTML=html}
+function mark(id,area){if(!state.done[id]){state.done[id]=area;state.stars+=1;save()} }
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function openModule(m){current=m; if(m==='syllables') syllableGame();if(m==='words') wordGame();if(m==='complete') completeGame();if(m==='reading') readingGame();if(m==='math') mathGame();if(m==='world') worldGame()}
+function syllableGame(){let s=shuffle(syllables).slice(0,4),target=s[0];show(`<h2>🔤 Vamos ouvir a sílaba!</h2><p class="muted">Toque no alto-falante e depois escolha a sílaba igual.</p><div class="big">${target}</div><div style="text-align:center"><button class="primary" onclick="speak('${target}')">🔊 Ouvir</button></div><div class="choices">${s.map(x=>`<button class="choice" onclick="answer('${x}','${target}','syllables')">${x}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
+function wordGame(){let item=shuffle(words)[0];let opts=shuffle([item,...shuffle(words.filter(x=>x.w!==item.w)).slice(0,3)]);show(`<h2>🧩 Qual é a palavra?</h2><p class="muted">Observe a figura, ouça a palavra e escolha.</p><div class="big">${item.e}</div><div style="text-align:center"><button class="primary" onclick="speak('${item.w}')">🔊 Ouvir palavra</button></div><div class="choices">${opts.map(x=>`<button class="choice" onclick="answer('${x.w}','${item.w}','words')">${x.w}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
+function completeGame(){let item=shuffle(words)[0],missing=Math.floor(Math.random()*item.s.length),correct=item.s[missing],shown=item.s.map((x,i)=>i===missing?'___':x).join(' '),opts=shuffle([correct,...shuffle(syllables.filter(x=>x!==correct)).slice(0,3)]);show(`<h2>✏️ Complete a palavra</h2><p class="muted">Qual sílaba está faltando?</p><div class="big">${item.e}<br>${shown}</div><div class="choices">${opts.map(x=>`<button class="choice" onclick="answer('${x}','${correct}','complete')">${x}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
+function answer(got,want,area){let fb=$('fb');if(got===want){mark(area+'-'+Date.now(),area);fb.innerHTML='🎉 Muito bem! Você conseguiu! ⭐ <button class="primary" onclick="openModule(current)">Continuar</button>';speak('Muito bem! Você conseguiu!')}else{fb.textContent='Quase! Tente mais uma vez. Você consegue!';speak('Tente mais uma vez.')}}
+function readingGame(){let stories=[{t:'A BIA TEM UMA BOLA.',q:'O que Bia tem?',a:['Uma bola','Uma boneca','Um pato'],c:0},{t:'O PATO NADA NO LAGO.',q:'Onde o pato nada?',a:['Na rua','No lago','Na cama'],c:1},{t:'LIA VIU UMA FADA.',q:'Quem Lia viu?',a:['Uma fada','Um gato','Uma pipa'],c:0}];let x=shuffle(stories)[0];show(`<h2>📖 Hora da historinha</h2><p class="muted">Leia devagar. Se precisar, toque para ouvir.</p><div class="story">${x.t}</div><p style="text-align:center"><button class="primary" onclick="speak('${x.t}')">🔊 Ouvir história</button></p><h3>${x.q}</h3><div class="choices">${x.a.map((a,i)=>`<button class="choice" onclick="answer('${i}','${x.c}','reading')">${a}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
+function mathGame(){let a=1+Math.floor(Math.random()*8),b=1+Math.floor(Math.random()*Math.min(5,10-a)),sum=a+b,opts=shuffle([sum,sum+1,Math.max(1,sum-1),sum+2]);show(`<h2>🔢 Vamos somar!</h2><p class="muted">Conte os desenhos e descubra o resultado.</p><div class="big">${'🍎'.repeat(a)} + ${'🍎'.repeat(b)}<br>${a} + ${b} = ?</div><div class="choices">${opts.map(x=>`<button class="choice" onclick="answer('${x}','${sum}','math')">${x}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
+function worldGame(){let qs=[{q:'Qual destes animais vive na água?',a:['🐟 Peixe','🐈 Gato','🐓 Galinha'],c:0},{q:'O que uma planta precisa para crescer?',a:['Sol e água','Chocolate','Brinquedo'],c:0},{q:'Qual parte do corpo usamos para ouvir?',a:['Olhos','Ouvidos','Pés'],c:1}];let x=shuffle(qs)[0];show(`<h2>🌱 Descobrir o mundo</h2><h3>${x.q}</h3><div class="choices">${x.a.map((a,i)=>`<button class="choice" onclick="answer('${i}','${x.c}','world')">${a}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
+function openParents(){ $('home').classList.add('hidden');$('activity').classList.add('hidden');$('parents').classList.remove('hidden');$('totalDone').textContent=Object.keys(state.done).length;$('stars').textContent=state.stars+' ⭐';let areas={};Object.values(state.done).forEach(a=>areas[a]=(areas[a]||0)+1);$('breakdown').innerHTML=Object.entries(areas).map(([a,n])=>`<p>${({syllables:'Sílabas',words:'Palavras',complete:'Completar palavras',reading:'Leitura',math:'Matemática',world:'Conhecimentos gerais'}[a]||a)}: <b>${n}</b> atividade(s)</p>`).join('')||'<p class="muted">Ainda não há atividades concluídas. Vamos começar!</p>'}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='progresso-meu-aprendizado.json';a.click();URL.revokeObjectURL(url)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.done||typeof d.stars!=='number')throw 0;Object.assign(state,d);save();openParents();alert('Progresso importado!')}catch{alert('Não foi possível ler esse arquivo.')}};r.readAsText(f)}
+function resetData(){if(confirm('Tem certeza de que deseja apagar o progresso deste aparelho?')){state.done={};state.stars=0;save();openParents()}}
+updateHome();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
