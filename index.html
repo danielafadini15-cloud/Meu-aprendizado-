@@ -79,10 +79,31 @@ const syllables=['BA','BE','BI','BO','BU','CA','CE','CI','CO','CU','DA','DE','DI
 const words=[{w:'BOLA',s:['BO','LA'],e:'⚽'},{w:'BOCA',s:['BO','CA'],e:'👄'},{w:'BOTA',s:['BO','TA'],e:'👢'},{w:'CAMA',s:['CA','MA'],e:'🛏️'},{w:'PATO',s:['PA','TO'],e:'🦆'},{w:'FADA',s:['FA','DA'],e:'🧚'},{w:'MALA',s:['MA','LA'],e:'🧳'},{w:'PIPA',s:['PI','PA'],e:'🪁'}];
 let current=null;
 function speak(t){if(!('speechSynthesis'in window)){alert('O áudio não está disponível neste navegador.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.82;speechSynthesis.speak(u)}
+function boasVindas(){
+ if(!('speechSynthesis' in window)) return;
+
+ speechSynthesis.cancel();
+
+ const fala = new SpeechSynthesisUtterance(
+  'Olá Isabela, bem-vinda ao mundo do aprendizado!'
+ );
+
+ fala.lang = 'pt-BR';
+ fala.rate = 0.85;
+ fala.pitch = 1.1;
+ fala.volume = 1;
+
+ speechSynthesis.speak(fala);
+}
+
 window.addEventListener('load',()=>{
- setTimeout(()=>{
-  speak('Olá Isabela, bem-vinda ao mundo do aprendizado!');
- },800);
+ setTimeout(boasVindas, 1000);
+});
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState === 'visible'){
+  setTimeout(boasVindas, 500);
+ }
 });
  function updateHome(){let n=Object.keys(state.done).length;$('progressText').textContent=n+' atividades concluídas';$('bar').style.width=Math.min(100,n*5)+'%'}
 function home(){$('home').classList.remove('hidden');$('activity').classList.add('hidden');$('parents').classList.add('hidden');updateHome()}
