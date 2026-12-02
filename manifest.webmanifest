@@ -1,9 +1,26 @@
+
 {
   "name": "Meu Aprendizado",
   "short_name": "Aprendizado",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f3f0ff",
   "theme_color": "#6c63d9",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
+
+  
+  
+  
+  
+  
+  
+  
