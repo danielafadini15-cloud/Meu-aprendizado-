@@ -51,7 +51,7 @@ footer{text-align:center;color:#85829b;font-size:12px;margin:24px 0}
   <button class="tile" onclick="openModule('reading')"><span class="emoji">📖</span><b>Hora da historinha</b><small>Ler frases e responder</small></button>
   <button class="tile" onclick="openModule('math')"><span class="emoji">🔢</span><b>Matemática divertida</b><small>Contar, somar e subtrair</small></button>
   <button class="tile" onclick="openModule('world')"><span class="emoji">🌱</span><b>Descobrir o mundo</b><small>Animais, natureza e escola</small></button>
-  <button class="tile" onclick="openModule('draw')"><span class="emoji">🎨</span><b>Desenhos e Pintura</b><small>Desenhar, colorir e salvar</small></button>
+ <button class="tile" onclick="openModule('drawing')"><span class="emoji">🎨</span><b>Desenhos e Pintura</b><small>Desenhar, colorir e salvar</small></button>
  </div>
  <div class="row" style="margin-top:14px"><button class="secondary" onclick="openParents()">👩‍👧 Área dos pais</button><button class="secondary" onclick="speak('Muito bem! Você consegue!')">🔊 Ouvir incentivo</button></div>
 </section>
@@ -79,38 +79,12 @@ const syllables=['BA','BE','BI','BO','BU','CA','CE','CI','CO','CU','DA','DE','DI
 const words=[{w:'BOLA',s:['BO','LA'],e:'⚽'},{w:'BOCA',s:['BO','CA'],e:'👄'},{w:'BOTA',s:['BO','TA'],e:'👢'},{w:'CAMA',s:['CA','MA'],e:'🛏️'},{w:'PATO',s:['PA','TO'],e:'🦆'},{w:'FADA',s:['FA','DA'],e:'🧚'},{w:'MALA',s:['MA','LA'],e:'🧳'},{w:'PIPA',s:['PI','PA'],e:'🪁'}];
 let current=null;
 function speak(t){if(!('speechSynthesis'in window)){alert('O áudio não está disponível neste navegador.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.82;speechSynthesis.speak(u)}
-function boasVindas(){
- if(!('speechSynthesis' in window)) return;
-
- speechSynthesis.cancel();
-
- const fala = new SpeechSynthesisUtterance(
-  'Olá Isabela, bem-vinda ao mundo do aprendizado!'
- );
-
- fala.lang = 'pt-BR';
- fala.rate = 0.85;
- fala.pitch = 1.1;
- fala.volume = 1;
-
- speechSynthesis.speak(fala);
-}
-
-window.addEventListener('load',()=>{
- setTimeout(boasVindas, 1000);
-});
-
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState === 'visible'){
-  setTimeout(boasVindas, 500);
- }
-});
- function updateHome(){let n=Object.keys(state.done).length;$('progressText').textContent=n+' atividades concluídas';$('bar').style.width=Math.min(100,n*5)+'%'}
+function updateHome(){let n=Object.keys(state.done).length;$('progressText').textContent=n+' atividades concluídas';$('bar').style.width=Math.min(100,n*5)+'%'}
 function home(){$('home').classList.remove('hidden');$('activity').classList.add('hidden');$('parents').classList.add('hidden');updateHome()}
 function show(html){$('home').classList.add('hidden');$('parents').classList.add('hidden');$('activity').classList.remove('hidden');$('activityBody').innerHTML=html}
 function mark(id,area){if(!state.done[id]){state.done[id]=area;state.stars+=1;save()} }
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function openModule(m){current=m; if(m==='syllables') syllableGame();if(m==='words') wordGame();if(m==='complete') completeGame();if(m==='reading') readingGame();if(m==='math') mathGame();if(m==='world') worldGame();if(m==='draw') drawingGame()}
+function openModule(m){current=m; if(m==='syllables') syllableGame();if(m==='words') wordGame();if(m==='complete') completeGame();if(m==='reading') readingGame();if(m==='math') mathGame();if(m==='world') worldGame();if(m==='drawing') drawingGame()}
 function syllableGame(){let s=shuffle(syllables).slice(0,4),target=s[0];show(`<h2>🔤 Vamos ouvir a sílaba!</h2><p class="muted">Toque no alto-falante e depois escolha a sílaba igual.</p><div class="big">${target}</div><div style="text-align:center"><button class="primary" onclick="speak('${target}')">🔊 Ouvir</button></div><div class="choices">${s.map(x=>`<button class="choice" onclick="answer('${x}','${target}','syllables')">${x}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
 function wordGame(){let item=shuffle(words)[0];let opts=shuffle([item,...shuffle(words.filter(x=>x.w!==item.w)).slice(0,3)]);show(`<h2>🧩 Qual é a palavra?</h2><p class="muted">Observe a figura, ouça a palavra e escolha.</p><div class="big">${item.e}</div><div style="text-align:center"><button class="primary" onclick="speak('${item.w}')">🔊 Ouvir palavra</button></div><div class="choices">${opts.map(x=>`<button class="choice" onclick="answer('${x.w}','${item.w}','words')">${x.w}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
 function completeGame(){let item=shuffle(words)[0],missing=Math.floor(Math.random()*item.s.length),correct=item.s[missing],shown=item.s.map((x,i)=>i===missing?'___':x).join(' '),opts=shuffle([correct,...shuffle(syllables.filter(x=>x!==correct)).slice(0,3)]);show(`<h2>✏️ Complete a palavra</h2><p class="muted">Qual sílaba está faltando?</p><div class="big">${item.e}<br>${shown}</div><div class="choices">${opts.map(x=>`<button class="choice" onclick="answer('${x}','${correct}','complete')">${x}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
@@ -119,91 +93,47 @@ function readingGame(){let stories=[{t:'A BIA TEM UMA BOLA.',q:'O que Bia tem?',
 function mathGame(){let a=1+Math.floor(Math.random()*8),b=1+Math.floor(Math.random()*Math.min(5,10-a)),sum=a+b,opts=shuffle([sum,sum+1,Math.max(1,sum-1),sum+2]);show(`<h2>🔢 Vamos somar!</h2><p class="muted">Conte os desenhos e descubra o resultado.</p><div class="big">${'🍎'.repeat(a)} + ${'🍎'.repeat(b)}<br>${a} + ${b} = ?</div><div class="choices">${opts.map(x=>`<button class="choice" onclick="answer('${x}','${sum}','math')">${x}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
 function worldGame(){let qs=[{q:'Qual destes animais vive na água?',a:['🐟 Peixe','🐈 Gato','🐓 Galinha'],c:0},{q:'O que uma planta precisa para crescer?',a:['Sol e água','Chocolate','Brinquedo'],c:0},{q:'Qual parte do corpo usamos para ouvir?',a:['Olhos','Ouvidos','Pés'],c:1}];let x=shuffle(qs)[0];show(`<h2>🌱 Descobrir o mundo</h2><h3>${x.q}</h3><div class="choices">${x.a.map((a,i)=>`<button class="choice" onclick="answer('${i}','${x.c}','world')">${a}</button>`).join('')}</div><div id="fb" class="feedback"></div>`)}
 
-let drawCanvas=null,drawCtx=null,drawing=false,brushColor='#6c63d9',brushSize=6;
-
+let drawingReady=false, drawingCanvas=null, drawingCtx=null, drawingDown=false, lastPoint=null;
 function drawingGame(){
- show(`<h2>🎨 Meu cantinho de desenhos</h2>
- <p class="muted">Use o dedo para desenhar e colorir. Solte a imaginação!</p>
- <div class="drawing-tools">
- <label>Cor <input id="drawColor" type="color" value="#6c63d9" aria-label="Escolher cor" onchange="brushColor=this.value"></label>
- <button onclick="setBrush(4)">Fino</button>
- <button onclick="setBrush(9)">Médio</button>
- <button onclick="setBrush(16)">Grosso</button>
- <button onclick="setEraser()">Borracha</button>
- <button onclick="clearDrawing()">Apagar tudo</button>
- </div>
- <canvas id="drawingCanvas" aria-label="Área para desenhar"></canvas>
- <p class="drawing-note">Dica: escolha uma cor, selecione a espessura e desenhe com o dedo.</p>
- <div class="row">
- <button class="primary" onclick="saveDrawing()">⬇️ Salvar desenho</button>
- <button class="secondary" onclick="showDrawingIdeas()">💡 Ideia de desenho</button>
- </div>
- <div id="drawIdea" class="feedback"></div>`);
- drawCanvas=$('drawingCanvas');
- drawCtx=drawCanvas.getContext('2d');
- const ratio=Math.max(1,window.devicePixelRatio||1);
- const rect=drawCanvas.getBoundingClientRect();
- drawCanvas.width=rect.width*ratio;
- drawCanvas.height=360*ratio;
- drawCtx.scale(ratio,ratio);
- drawCtx.lineCap='round';
- drawCtx.lineJoin='round';
- drawCanvas.addEventListener('pointerdown',startDraw);
- drawCanvas.addEventListener('pointermove',moveDraw);
- drawCanvas.addEventListener('pointerup',stopDraw);
- drawCanvas.addEventListener('pointercancel',stopDraw);
+ show(`<h2>🎨 Desenhos e Pintura</h2><p class="muted">Escolha uma cor e desenhe com o dedo ou o mouse!</p>
+ <div class="drawing-tools"><label>Cor <input id="drawColor" type="color" value="#6c63d9"></label>
+ <button onclick="setBrush(4)">Traço fino</button><button onclick="setBrush(9)">Médio</button><button onclick="setBrush(16)">Grosso</button>
+ <button onclick="setEraser()">Borracha</button><button onclick="clearDrawing()">Limpar</button>
+ <button onclick="saveDrawing()">Salvar desenho</button></div>
+ <canvas id="drawingCanvas" width="900" height="520" style="width:100%;height:360px;border:2px dashed #d8d2f1;border-radius:16px;background:white;touch-action:none"></canvas>
+ <p class="drawing-note">Ideias: desenhe uma flor, uma casa, um arco-íris ou sua família. 🌈</p>
+ <div class="feedback" id="drawFeedback"></div>`);
+ drawingCanvas=$('drawingCanvas'); drawingCtx=drawingCanvas.getContext('2d');
+ drawingCtx.fillStyle='#ffffff'; drawingCtx.fillRect(0,0,drawingCanvas.width,drawingCanvas.height);
+ drawingCtx.lineCap='round';drawingCtx.lineJoin='round';drawingCtx.lineWidth=9;drawingCtx.strokeStyle='#6c63d9';
+ const point=e=>{const r=drawingCanvas.getBoundingClientRect();return {x:(e.clientX-r.left)*drawingCanvas.width/r.width,y:(e.clientY-r.top)*drawingCanvas.height/r.height}};
+ drawingCanvas.onpointerdown=e=>{drawingDown=true;lastPoint=point(e);drawingCanvas.setPointerCapture(e.pointerId)};
+ drawingCanvas.onpointermove=e=>{if(!drawingDown)return;const p=point(e);drawingCtx.beginPath();drawingCtx.moveTo(lastPoint.x,lastPoint.y);drawingCtx.lineTo(p.x,p.y);drawingCtx.stroke();lastPoint=p};
+ const stop=()=>{drawingDown=false;lastPoint=null};drawingCanvas.onpointerup=stop;drawingCanvas.onpointercancel=stop;drawingCanvas.onpointerleave=stop;
 }
+function setBrush(n){if(drawingCtx){drawingCtx.globalCompositeOperation='source-over';drawingCtx.lineWidth=n;drawingCtx.strokeStyle=$('drawColor').value}}
+function setEraser(){if(drawingCtx){drawingCtx.globalCompositeOperation='source-over';drawingCtx.strokeStyle='#ffffff';drawingCtx.lineWidth=24}}
+function clearDrawing(){if(drawingCtx){drawingCtx.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);drawingCtx.fillStyle='#fff';drawingCtx.fillRect(0,0,drawingCanvas.width,drawingCanvas.height);$('drawFeedback').textContent='Folha limpinha! Pode começar de novo.'}}
+function saveDrawing(){if(!drawingCanvas)return;const a=document.createElement('a');a.download='meu-desenho.png';a.href=drawingCanvas.toDataURL('image/png');a.click();$('drawFeedback').textContent='Desenho salvo! 💜';mark('drawing-'+Date.now(),'drawing')}
 
-function setBrush(n){brushSize=n}
-function setEraser(){
- brushColor='#ffffff';
- $('drawColor').value='#ffffff';
- brushSize=20;
-}
-function pointOnCanvas(e){
- let r=drawCanvas.getBoundingClientRect();
- return {x:e.clientX-r.left,y:e.clientY-r.top};
-}
-function startDraw(e){
- drawing=true;
- drawCanvas.setPointerCapture(e.pointerId);
- let p=pointOnCanvas(e);
- drawCtx.beginPath();
- drawCtx.moveTo(p.x,p.y);
- drawCtx.strokeStyle=brushColor;
- drawCtx.lineWidth=brushSize;
- drawCtx.lineTo(p.x+.1,p.y+.1);
- drawCtx.stroke();
-}
-function moveDraw(e){
- if(!drawing)return;
- let p=pointOnCanvas(e);
- drawCtx.strokeStyle=brushColor;
- drawCtx.lineWidth=brushSize;
- drawCtx.lineTo(p.x,p.y);
- drawCtx.stroke();
-}
-function stopDraw(){drawing=false}
-function clearDrawing(){
- if(drawCtx&&drawCanvas)drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
-}
-function saveDrawing(){
- if(!drawCanvas)return;
- let a=document.createElement('a');
- a.download='meu-desenho.png';
- a.href=drawCanvas.toDataURL('image/png');
- a.click();
- $('drawIdea').textContent='Seu desenho foi preparado para salvar no aparelho!';
-}
-function showDrawingIdeas(){
- let ideas=['Desenhe sua família.','Faça um sol bem amarelo.','Desenhe uma flor colorida.','Crie um animal inventado.','Desenhe sua casa dos sonhos.'];
- $('drawIdea').textContent='💡 '+ideas[Math.floor(Math.random()*ideas.length)];
-}
-
- function openParents(){ $('home').classList.add('hidden');$('activity').classList.add('hidden');$('parents').classList.remove('hidden');$('totalDone').textContent=Object.keys(state.done).length;$('stars').textContent=state.stars+' ⭐';let areas={};Object.values(state.done).forEach(a=>areas[a]=(areas[a]||0)+1);$('breakdown').innerHTML=Object.entries(areas).map(([a,n])=>`<p>${({syllables:'Sílabas',words:'Palavras',complete:'Completar palavras',reading:'Leitura',math:'Matemática',world:'Conhecimentos gerais'}[a]||a)}: <b>${n}</b> atividade(s)</p>`).join('')||'<p class="muted">Ainda não há atividades concluídas. Vamos começar!</p>'}
+function openParents(){ $('home').classList.add('hidden');$('activity').classList.add('hidden');$('parents').classList.remove('hidden');$('totalDone').textContent=Object.keys(state.done).length;$('stars').textContent=state.stars+' ⭐';let areas={};Object.values(state.done).forEach(a=>areas[a]=(areas[a]||0)+1);$('breakdown').innerHTML=Object.entries(areas).map(([a,n])=>`<p>${({syllables:'Sílabas',words:'Palavras',complete:'Completar palavras',reading:'Leitura',math:'Matemática',world:'Conhecimentos gerais',drawing:'Desenhos e pintura'}[a]||a)}: <b>${n}</b> atividade(s)</p>`).join('')||'<p class="muted">Ainda não há atividades concluídas. Vamos começar!</p>'}
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='progresso-meu-aprendizado.json';a.click();URL.revokeObjectURL(url)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.done||typeof d.stars!=='number')throw 0;Object.assign(state,d);save();openParents();alert('Progresso importado!')}catch{alert('Não foi possível ler esse arquivo.')}};r.readAsText(f)}
 function resetData(){if(confirm('Tem certeza de que deseja apagar o progresso deste aparelho?')){state.done={};state.stars=0;save();openParents()}}
+
+function welcomeVoice(){
+ if(!('speechSynthesis' in window)) return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance('Olá Isabela, bem-vinda ao mundo do aprendizado!');
+ u.lang='pt-BR';u.rate=.85;u.pitch=1.1;u.volume=1;
+ speechSynthesis.speak(u);
+}
+let welcomeSpoken=false;
+function tryWelcome(){if(welcomeSpoken)return;welcomeSpoken=true;welcomeVoice()}
+window.addEventListener('load',()=>setTimeout(tryWelcome,900));
+document.addEventListener('pointerdown',()=>{if(!welcomeSpoken)tryWelcome()},{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!welcomeSpoken)setTimeout(tryWelcome,500)});
+
 updateHome();
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
